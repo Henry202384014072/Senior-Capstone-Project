@@ -7,8 +7,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neon Breakout — Henry's Project</title>
-<meta name="description" content="A tiny neon brick-breaker built with plain HTML, CSS and JavaScript.">
+<title>Neon Breakout — Covers, Difficulty &amp; Block Shapes — Henry's Project</title>
+<meta name="description" content="A neon brick-breaker with one or two balls, three covers, three difficulties, four block layouts and four color themes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a18'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%2322d3ee'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -16,9 +16,12 @@
     --ink: #e9edff;
     --muted: #8b93b8;
     --line: rgba(130, 160, 255, .14);
-    --cyan: #22d3ee;
-    --violet: #a78bfa;
-    --pink: #f472b6;
+    --a: #22d3ee;
+    --a-rgb: 34, 211, 238;
+    --b: #a78bfa;
+    --b-rgb: 167, 139, 250;
+    --c: #f472b6;
+    --c-rgb: 244, 114, 182;
   }
 
   * { box-sizing: border-box; }
@@ -31,12 +34,12 @@
     color: var(--ink);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     background:
-      radial-gradient(900px 520px at 12% -12%, rgba(34, 211, 238, .13), transparent 62%),
-      radial-gradient(820px 520px at 108% 18%, rgba(244, 114, 182, .11), transparent 62%),
+      radial-gradient(900px 520px at 12% -12%, rgba(var(--a-rgb), .13), transparent 62%),
+      radial-gradient(820px 520px at 108% 18%, rgba(var(--c-rgb), .11), transparent 62%),
       var(--bg);
   }
 
-  .page { width: min(1000px, 100%); }
+  .page { width: min(1000px, 100%); min-width: 0; }
 
   /* ---------- top bar ---------- */
   .topbar {
@@ -60,7 +63,7 @@
   }
   .logo em {
     font-style: normal;
-    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    background: linear-gradient(90deg, var(--a), var(--b));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -69,8 +72,8 @@
     width: 14px;
     height: 14px;
     border-radius: 4px;
-    background: linear-gradient(135deg, var(--cyan), var(--pink));
-    box-shadow: 0 0 14px rgba(34, 211, 238, .75);
+    background: linear-gradient(135deg, var(--a), var(--c));
+    box-shadow: 0 0 14px rgba(var(--a-rgb), .75);
   }
 
   .stats {
@@ -92,12 +95,75 @@
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
-  .hearts {
-    color: var(--pink);
-    font-size: 14px;
-    letter-spacing: 2px;
-    text-shadow: 0 0 10px rgba(244, 114, 182, .75);
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 18px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(10, 14, 30, .5);
   }
+  .control { display: flex; flex-direction: column; gap: 4px; }
+  .control-label {
+    font-size: 9px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .segmented {
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(20, 26, 48, .55);
+  }
+  .segmented button {
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: transparent;
+    color: #8b93b8;
+    font: 800 10px/1 "Segoe UI", sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .segmented button:hover { color: var(--ink); }
+  .segmented button[aria-pressed="true"] {
+    background: var(--a);
+    color: #05060f;
+    box-shadow: 0 0 10px rgba(var(--a-rgb), .35);
+  }
+  .segmented button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .themes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 24px;
+  }
+  .swatch {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .swatch:hover { transform: scale(1.18); }
+  .swatch[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink);
+  }
+  .swatch:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+  .swatch[data-theme="0"] { background: linear-gradient(135deg, #22d3ee, #a78bfa); }
+  .swatch[data-theme="1"] { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+  .swatch[data-theme="2"] { background: linear-gradient(135deg, #34d399, #22d3ee); }
+  .swatch[data-theme="3"] { background: linear-gradient(135deg, #f472b6, #c084fc); }
 
   .sfx {
     border: 1px solid var(--line);
@@ -110,8 +176,8 @@
     cursor: pointer;
     transition: border-color .15s, color .15s;
   }
-  .sfx:hover { border-color: rgba(34, 211, 238, .5); color: #d9f9ff; }
-  .sfx:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .sfx:hover { border-color: rgba(var(--a-rgb), .5); color: #d9f9ff; }
+  .sfx:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
 
   /* ---------- game stage ---------- */
   .stage {
@@ -122,7 +188,7 @@
     background: #05060f;
     box-shadow:
       0 24px 80px rgba(0, 0, 0, .55),
-      0 0 90px rgba(34, 211, 238, .06);
+      0 0 90px rgba(var(--a-rgb), .06);
   }
 
   canvas {
@@ -152,7 +218,7 @@
 
   .eyebrow {
     margin: 0 0 14px;
-    color: var(--cyan);
+    color: var(--a);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .28em;
@@ -165,11 +231,11 @@
     line-height: .98;
     font-weight: 800;
     letter-spacing: .06em;
-    background: linear-gradient(180deg, #ffffff, #9fb4ff);
+    background: linear-gradient(180deg, #ffffff, var(--b));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 44px rgba(120, 160, 255, .25);
+    text-shadow: 0 0 44px rgba(var(--b-rgb), .25);
   }
 
   .overlay-text {
@@ -185,14 +251,14 @@
     border-radius: 999px;
     padding: 14px 38px;
     color: #05060f;
-    background: linear-gradient(135deg, var(--cyan), #7dd3fc 42%, var(--violet));
-    box-shadow: 0 0 30px rgba(34, 211, 238, .38);
+    background: linear-gradient(135deg, var(--a), var(--b));
+    box-shadow: 0 0 30px rgba(var(--a-rgb), .38);
     font: 800 13px/1 "Segoe UI", sans-serif;
     letter-spacing: .18em;
     cursor: pointer;
     transition: transform .15s, box-shadow .15s;
   }
-  .play:hover { transform: translateY(-1px); box-shadow: 0 0 42px rgba(34, 211, 238, .55); }
+  .play:hover { transform: translateY(-1px); box-shadow: 0 0 42px rgba(var(--a-rgb), .55); }
   .play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   .controls {
@@ -208,7 +274,7 @@
     top: 15%;
     z-index: 3;
     padding: 9px 18px;
-    border: 1px solid rgba(34, 211, 238, .35);
+    border: 1px solid rgba(var(--a-rgb), .35);
     border-radius: 999px;
     background: rgba(5, 10, 25, .88);
     color: #c9f7ff;
@@ -241,13 +307,102 @@
     letter-spacing: .16em;
   }
 
+  /* ---------- cover styles ---------- */
+  body[data-cover="2"] .overlay {
+    align-items: flex-start;
+    text-align: left;
+    padding-left: clamp(24px, 7vw, 72px);
+    padding-right: clamp(24px, 32vw, 360px);
+  }
+  body[data-cover="2"] .overlay::before,
+  body[data-cover="2"] .overlay::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  body[data-cover="2"] .overlay::before {
+    right: 4%;
+    top: 50%;
+    width: min(34vw, 330px);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    border: 2px solid rgba(var(--a-rgb), .5);
+    box-shadow: 0 0 60px rgba(var(--a-rgb), .22), inset 0 0 70px rgba(var(--c-rgb), .12);
+  }
+  body[data-cover="2"] .overlay::after {
+    right: 11%;
+    top: 50%;
+    width: min(17vw, 160px);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 35% 30%, #ffffff, var(--a) 45%, var(--c));
+    filter: blur(1px);
+    box-shadow: 0 0 50px rgba(var(--a-rgb), .55);
+  }
+  body[data-cover="2"] .overlay > * { position: relative; z-index: 1; }
+  body[data-cover="2"] .overlay-text { max-width: 32ch; }
+
+  body[data-cover="3"] .overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
+      radial-gradient(circle at 50% 40%, rgba(var(--a-rgb), .12), transparent 62%);
+    pointer-events: none;
+  }
+  body[data-cover="3"] .overlay > * { position: relative; z-index: 1; }
+  body[data-cover="3"] .overlay h1 {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: none;
+    color: #f4f7ff;
+    -webkit-text-fill-color: #f4f7ff;
+    letter-spacing: .02em;
+    text-shadow: 0 0 18px rgba(var(--a-rgb), .8), 4px 4px 0 rgba(var(--c-rgb), .28);
+  }
+  body[data-cover="3"] .eyebrow {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color: var(--c);
+  }
+  body[data-cover="3"] .play { border-radius: 8px; }
+
   @media (max-width: 720px) {
     body { padding: 16px 10px; }
-    .topbar { gap: 12px; }
-    .stats { width: 100%; justify-content: space-between; gap: 12px; }
-    .stat { min-width: auto; }
+    .topbar { display: block; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 8px;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .stat { min-width: 0; }
+    .sfx { grid-column: 4; justify-self: end; }
+    .toolbar { padding: 10px; gap: 8px 14px; }
+    body[data-cover="2"] .overlay {
+      align-items: center;
+      text-align: center;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    body[data-cover="2"] .overlay::before,
+    body[data-cover="2"] .overlay::after { display: none; }
     .footer { flex-direction: column; align-items: flex-start; }
     .controls { max-width: 34ch; }
+  }
+
+  @media (max-width: 560px) {
+    .overlay { padding: 14px; }
+    .eyebrow { margin-bottom: 8px; font-size: 8.5px; letter-spacing: .22em; }
+    .overlay h1 { margin-bottom: 8px; font-size: clamp(24px, 7.2vw, 34px); }
+    .overlay-text { margin-bottom: 12px; font-size: 11.5px; line-height: 1.45; }
+    .play { padding: 10px 28px; font-size: 12px; }
+    .controls { margin-top: 10px; font-size: 9px; line-height: 1.4; }
+    .toolbar { gap: 8px 10px; }
+    .segmented button { padding: 4px 7px; font-size: 9px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -268,10 +423,57 @@
       <div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
       <div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
       <div class="stat"><span class="label">Level</span><span class="value" id="level">1</span></div>
-      <div class="stat"><span class="label">Lives</span><span class="value hearts" id="lives">&hearts;&hearts;&hearts;</span></div>
       <button class="sfx" id="sfxBtn" type="button" aria-pressed="true">SFX ON</button>
     </div>
   </header>
+
+  <div class="toolbar">
+    <div class="control">
+      <span class="control-label">Balls</span>
+      <div class="segmented" role="group" aria-label="Number of balls">
+        <button type="button" data-balls="1" aria-label="One ball" aria-pressed="false">1</button>
+        <button type="button" data-balls="2" aria-label="Two balls" aria-pressed="true">2</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <span class="control-label">Difficulty</span>
+      <div class="segmented" role="group" aria-label="Difficulty">
+        <button type="button" data-difficulty="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-difficulty="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <span class="control-label">Cover</span>
+      <div class="segmented" role="group" aria-label="Cover style">
+        <button type="button" data-cover="1" aria-pressed="true">Classic</button>
+        <button type="button" data-cover="2" aria-pressed="false">Poster</button>
+        <button type="button" data-cover="3" aria-pressed="false">Arcade</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <span class="control-label">Blocks</span>
+      <div class="segmented" role="group" aria-label="Brick shape">
+        <button type="button" data-shape="wall" aria-pressed="true">Wall</button>
+        <button type="button" data-shape="pyramid" aria-pressed="false">Pyramid</button>
+        <button type="button" data-shape="heart" aria-pressed="false">Heart</button>
+        <button type="button" data-shape="diamond" aria-pressed="false">Diamond</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <span class="control-label">Color</span>
+      <div class="themes" role="group" aria-label="Color theme">
+        <button class="swatch" type="button" data-theme="0" title="Neon" aria-label="Neon color theme" aria-pressed="true"></button>
+        <button class="swatch" type="button" data-theme="1" title="Sunset" aria-label="Sunset color theme" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-theme="2" title="Aurora" aria-label="Aurora color theme" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-theme="3" title="Candy" aria-label="Candy color theme" aria-pressed="false"></button>
+      </div>
+    </div>
+  </div>
 
   <main class="stage">
     <canvas id="game" width="900" height="600" aria-label="Neon Breakout game board">
@@ -279,9 +481,9 @@
     </canvas>
 
     <div class="overlay" id="overlay">
-      <p class="eyebrow">Arcade &middot; Vanilla JS</p>
+      <p class="eyebrow" id="eyebrow">Arcade &middot; Two Balls</p>
       <h1 id="overlayTitle">NEON<br>BREAKOUT</h1>
-      <p class="overlay-text" id="overlayText">Break every brick. Keep the ball alive. Chase the high score.</p>
+      <p class="overlay-text" id="overlayText">Two balls, one paddle, four color themes. Lose either ball and the run is over.</p>
       <button class="play" id="actionBtn" type="button">PLAY</button>
       <p class="controls">Mouse / touch / &larr; &rarr; to move &middot; Space to launch &middot; P to pause &middot; R to restart</p>
     </div>
@@ -290,7 +492,7 @@
   </main>
 
   <footer class="footer">
-    <span>Built with HTML, CSS and JavaScript &mdash; no libraries, no downloads.</span>
+    <span>1&ndash;2 balls &middot; 3 covers &middot; 4 block layouts &middot; 4 color themes</span>
     <span class="badge">HENRY'S PROJECT</span>
   </footer>
 
@@ -309,46 +511,150 @@
   const els = {
     score: document.getElementById('score'),
     best: document.getElementById('best'),
-    lives: document.getElementById('lives'),
     level: document.getElementById('level'),
+    eyebrow: document.getElementById('eyebrow'),
     overlay: document.getElementById('overlay'),
     overlayTitle: document.getElementById('overlayTitle'),
     overlayText: document.getElementById('overlayText'),
     actionBtn: document.getElementById('actionBtn'),
     toast: document.getElementById('toast'),
-    sfxBtn: document.getElementById('sfxBtn')
+    sfxBtn: document.getElementById('sfxBtn'),
+    swatches: Array.from(document.querySelectorAll('.swatch')),
+    modeButtons: Array.from(document.querySelectorAll('.toolbar [data-balls]')),
+    difficultyButtons: Array.from(document.querySelectorAll('.toolbar [data-difficulty]')),
+    coverButtons: Array.from(document.querySelectorAll('.toolbar [data-cover]')),
+    shapeButtons: Array.from(document.querySelectorAll('.toolbar [data-shape]'))
   };
 
-  const COLORS = ['#f472b6', '#a78bfa', '#22d3ee', '#34d399', '#fbbf24'];
-  const STORAGE_KEY = 'neon-breakout-best';
+  const THEMES = [
+    {
+      name: 'Neon',
+      a: '#22d3ee', aRgb: '34, 211, 238',
+      b: '#a78bfa', bRgb: '167, 139, 250',
+      c: '#f472b6', cRgb: '244, 114, 182',
+      bricks: ['#f472b6', '#a78bfa', '#22d3ee', '#34d399', '#fbbf24'],
+      balls: ['#22d3ee', '#f472b6']
+    },
+    {
+      name: 'Sunset',
+      a: '#fb923c', aRgb: '251, 146, 60',
+      b: '#f43f5e', bRgb: '244, 63, 94',
+      c: '#fbbf24', cRgb: '251, 191, 36',
+      bricks: ['#f43f5e', '#fb7185', '#fb923c', '#fbbf24', '#facc15'],
+      balls: ['#fbbf24', '#fb7185']
+    },
+    {
+      name: 'Aurora',
+      a: '#34d399', aRgb: '52, 211, 153',
+      b: '#22d3ee', bRgb: '34, 211, 238',
+      c: '#a3e635', cRgb: '163, 230, 53',
+      bricks: ['#a3e635', '#34d399', '#2dd4bf', '#22d3ee', '#818cf8'],
+      balls: ['#a3e635', '#2dd4bf']
+    },
+    {
+      name: 'Candy',
+      a: '#f472b6', aRgb: '244, 114, 182',
+      b: '#c084fc', bRgb: '192, 132, 252',
+      c: '#fb7185', cRgb: '251, 113, 133',
+      bricks: ['#f9a8d4', '#f472b6', '#e879f9', '#c084fc', '#a78bfa'],
+      balls: ['#f9a8d4', '#c084fc']
+    }
+  ];
+
+  const STORAGE_BEST = 'neon-breakout-best';
+  const STORAGE_THEME = 'neon-breakout-theme';
+  const STORAGE_MODE = 'neon-breakout-mode';
+  const STORAGE_DIFFICULTY = 'neon-breakout-difficulty';
+  const STORAGE_COVER = 'neon-breakout-cover';
+  const STORAGE_SHAPE = 'neon-breakout-shape';
+
+  const DIFFICULTIES = {
+    easy: { label: 'Easy', paddleW: 170, speed: 5.6, growth: 0.4, boost: 1.01, max: 11.5 },
+    normal: { label: 'Normal', paddleW: 132, speed: 6.3, growth: 0.55, boost: 1.015, max: 12.8 },
+    hard: { label: 'Hard', paddleW: 104, speed: 7.2, growth: 0.7, boost: 1.02, max: 14 }
+  };
+
+  const SHAPES = {
+    wall: [
+      '##########',
+      '##########',
+      '##########',
+      '##########',
+      '##########'
+    ],
+    pyramid: [
+      '....##....',
+      '...####...',
+      '..######..',
+      '.########.',
+      '##########'
+    ],
+    diamond: [
+      '...####...',
+      '.########.',
+      '##########',
+      '.########.',
+      '...####...'
+    ],
+    heart: [
+      '.###..###.',
+      '##########',
+      '##########',
+      '.########.',
+      '...####...'
+    ]
+  };
+
+  const COVER_NAMES = { 1: 'Classic', 2: 'Poster', 3: 'Arcade' };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
     mode: 'menu',
+    ballMode: 2,
+    difficulty: 'normal',
+    cover: 1,
+    shape: 'wall',
     score: 0,
     best: 0,
-    lives: 3,
     level: 1,
     muted: false,
     shake: 0
   };
 
   const paddle = { x: 0, y: H - 52, w: 132, h: 14, speed: 10 };
-  const ball = { x: 0, y: 0, r: 7, vx: 0, vy: 0, speed: 6.3, attached: true, trail: [] };
+  const balls = [];
   const keys = { left: false, right: false };
 
+  let themeIndex = 0;
   let bricks = [];
   let particles = [];
   let pointer = null;
   let serveTimer = 0;
   let toastTimer = 0;
   let lastTime = performance.now();
+  let audio = null;
 
+  try { state.best = Number(localStorage.getItem(STORAGE_BEST)) || 0; } catch (err) { state.best = 0; }
   try {
-    state.best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
-  } catch (err) {
-    state.best = 0;
-  }
+    const savedTheme = Number(localStorage.getItem(STORAGE_THEME));
+    if (Number.isInteger(savedTheme) && THEMES[savedTheme]) themeIndex = savedTheme;
+  } catch (err) { themeIndex = 0; }
+  try {
+    const savedMode = Number(localStorage.getItem(STORAGE_MODE));
+    if (savedMode === 1 || savedMode === 2) state.ballMode = savedMode;
+  } catch (err) { state.ballMode = 2; }
+  try {
+    const savedDifficulty = localStorage.getItem(STORAGE_DIFFICULTY);
+    if (DIFFICULTIES[savedDifficulty]) state.difficulty = savedDifficulty;
+  } catch (err) { state.difficulty = 'normal'; }
+  try {
+    const savedCover = Number(localStorage.getItem(STORAGE_COVER));
+    if (savedCover >= 1 && savedCover <= 3) state.cover = savedCover;
+  } catch (err) { state.cover = 1; }
+  try {
+    const savedShape = localStorage.getItem(STORAGE_SHAPE);
+    if (SHAPES[savedShape]) state.shape = savedShape;
+  } catch (err) { state.shape = 'wall'; }
 
   /* ---------- helpers ---------- */
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -375,17 +681,15 @@
     els.score.textContent = fmt(state.score);
     els.best.textContent = fmt(state.best);
     els.level.textContent = String(state.level);
-    els.lives.textContent = state.lives > 0 ? '\u2665'.repeat(state.lives) : '\u2014';
   }
 
   function rememberBest() {
     if (state.score <= state.best) return;
     state.best = state.score;
-    try { localStorage.setItem(STORAGE_KEY, String(state.best)); } catch (err) { /* storage may be unavailable */ }
+    try { localStorage.setItem(STORAGE_BEST, String(state.best)); } catch (err) { /* storage may be unavailable */ }
     els.best.textContent = fmt(state.best);
   }
 
-  let audio = null;
   function ensureAudio() {
     if (audio) return audio;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -435,8 +739,31 @@
     }
   }
 
+  /* ---------- theme ---------- */
+  function applyTheme(index) {
+    if (!THEMES[index]) return;
+    themeIndex = index;
+    const theme = THEMES[index];
+    const root = document.documentElement.style;
+
+    root.setProperty('--a', theme.a);
+    root.setProperty('--a-rgb', theme.aRgb);
+    root.setProperty('--b', theme.b);
+    root.setProperty('--b-rgb', theme.bRgb);
+    root.setProperty('--c', theme.c);
+    root.setProperty('--c-rgb', theme.cRgb);
+
+    balls.forEach((ball, i) => { ball.color = theme.balls[i % theme.balls.length]; });
+    bricks.forEach((brick) => { brick.color = theme.bricks[brick.row % theme.bricks.length]; });
+    els.swatches.forEach((swatch, i) => swatch.setAttribute('aria-pressed', String(i === index)));
+
+    try { localStorage.setItem(STORAGE_THEME, String(index)); } catch (err) { /* storage may be unavailable */ }
+  }
+
   /* ---------- level ---------- */
   function brickLayout() {
+    const theme = THEMES[themeIndex];
+    const pattern = SHAPES[state.shape] || SHAPES.wall;
     const cols = 10;
     const rows = 5;
     const gap = 8;
@@ -448,12 +775,14 @@
 
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
+        if (pattern[row][col] !== '#') continue;
         items.push({
           x: side + col * (brickW + gap),
           y: top + row * (brickH + 10),
           w: brickW,
           h: brickH,
-          color: COLORS[row % COLORS.length],
+          row: row,
+          color: theme.bricks[row % theme.bricks.length],
           alive: true
         });
       }
@@ -461,67 +790,240 @@
     return items;
   }
 
-  function attachBall(delay) {
-    ball.attached = true;
-    ball.vx = 0;
-    ball.vy = 0;
-    ball.x = paddle.x + paddle.w / 2;
-    ball.y = paddle.y - ball.r - 2;
-    ball.trail.length = 0;
+  function createBall(index, speed) {
+    const theme = THEMES[themeIndex];
+    return {
+      x: 0,
+      y: 0,
+      r: 7,
+      vx: 0,
+      vy: 0,
+      speed: speed || DIFFICULTIES[state.difficulty].speed,
+      attached: true,
+      trail: [],
+      color: theme.balls[index % theme.balls.length],
+      offset: state.ballMode === 2 ? (index === 0 ? -28 : 28) : 0
+    };
+  }
+
+  function makeBalls() {
+    balls.length = 0;
+    for (let i = 0; i < state.ballMode; i++) {
+      balls.push(createBall(i));
+    }
+  }
+
+  function updateModeButtons() {
+    for (const button of els.modeButtons) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.balls) === state.ballMode));
+    }
+  }
+
+  function refreshCoverCopy() {
+    if (state.mode !== 'menu') return;
+    const two = state.ballMode === 2;
+    els.eyebrow.textContent = 'Arcade \u00b7 ' + (two ? 'Two Balls' : 'One Ball');
+    els.overlayText.textContent = two
+      ? 'Two balls, one paddle, four color themes. Lose either ball and the run is over.'
+      : 'One ball, one paddle, four color themes. Lose it and the run is over.';
+  }
+
+  function setMode(next) {
+    const value = next === 1 ? 1 : 2;
+    if (value === state.ballMode) return;
+
+    const inRun = state.mode === 'playing' || state.mode === 'paused';
+    state.ballMode = value;
+    try { localStorage.setItem(STORAGE_MODE, String(value)); } catch (err) { /* storage may be unavailable */ }
+    updateModeButtons();
+
+    if (inRun) {
+      if (value === 2) {
+        if (balls.every((ball) => ball.attached)) {
+          balls[0].offset = -28;
+          balls.push(createBall(1));
+          placeAttachedBalls();
+          serveTimer = Math.max(serveTimer, 0.8);
+          showToast('TWO BALLS READY');
+        } else {
+          const extra = createBall(1, balls[0] ? balls[0].speed : DIFFICULTIES[state.difficulty].speed);
+          extra.attached = false;
+          extra.x = paddle.x + paddle.w / 2;
+          extra.y = paddle.y - extra.r - 2;
+          const angle = rand(0.12, 0.3);
+          extra.vx = Math.sin(angle) * extra.speed;
+          extra.vy = -Math.cos(angle) * extra.speed;
+          balls.push(extra);
+          showToast('SECOND BALL ADDED');
+        }
+      } else {
+        balls.splice(1);
+        balls[0].offset = 0;
+        showToast('ONE BALL');
+      }
+
+      if (state.mode === 'paused') {
+        els.overlayText.textContent = value === 1 ? 'One ball is waiting.' : 'Two balls are waiting.';
+      }
+    } else {
+      makeBalls();
+      attachBalls(0);
+      if (state.mode === 'menu') refreshCoverCopy();
+      showToast(value === 1 ? 'ONE BALL MODE' : 'TWO BALLS MODE');
+    }
+
+    beep(value === 1 ? 640 : 760, 0.05, 'triangle', 0.03);
+  }
+
+  function updateDifficultyButtons() {
+    for (const button of els.difficultyButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.difficulty === state.difficulty));
+    }
+  }
+
+  function updateCoverButtons() {
+    for (const button of els.coverButtons) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.cover) === state.cover));
+    }
+  }
+
+  function updateShapeButtons() {
+    for (const button of els.shapeButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.shape === state.shape));
+    }
+  }
+
+  function applyCover(index) {
+    state.cover = index;
+    document.body.dataset.cover = String(index);
+    updateCoverButtons();
+    try { localStorage.setItem(STORAGE_COVER, String(index)); } catch (err) { /* storage may be unavailable */ }
+  }
+
+  function setCover(index) {
+    if (!COVER_NAMES[index] || index === state.cover) return;
+    applyCover(index);
+    showToast('COVER: ' + COVER_NAMES[index].toUpperCase());
+    beep(700, 0.05, 'triangle', 0.03);
+  }
+
+  function setDifficulty(key) {
+    const next = DIFFICULTIES[key];
+    if (!next || key === state.difficulty) return;
+
+    const previous = DIFFICULTIES[state.difficulty];
+    const center = paddle.x + paddle.w / 2;
+    const inRun = state.mode === 'playing' || state.mode === 'paused';
+
+    state.difficulty = key;
+    try { localStorage.setItem(STORAGE_DIFFICULTY, key); } catch (err) { /* storage may be unavailable */ }
+    updateDifficultyButtons();
+
+    paddle.w = next.paddleW;
+    paddle.x = clamp(center - paddle.w / 2, 0, W - paddle.w);
+
+    if (inRun) {
+      const ratio = next.speed / previous.speed;
+      for (const ball of balls) {
+        ball.speed = clamp(ball.speed * ratio, next.speed * 0.8, next.max);
+        ball.vx *= ratio;
+        ball.vy *= ratio;
+      }
+      placeAttachedBalls();
+    } else {
+      makeBalls();
+      attachBalls(0);
+    }
+
+    showToast('DIFFICULTY: ' + next.label.toUpperCase());
+    beep(key === 'hard' ? 520 : key === 'easy' ? 760 : 640, 0.05, 'triangle', 0.03);
+  }
+
+  function setShape(key) {
+    if (!SHAPES[key] || key === state.shape) return;
+
+    const inRun = state.mode === 'playing' || state.mode === 'paused';
+    state.shape = key;
+    try { localStorage.setItem(STORAGE_SHAPE, key); } catch (err) { /* storage may be unavailable */ }
+    updateShapeButtons();
+
+    if (!inRun) {
+      bricks = brickLayout();
+      showToast('BLOCKS: ' + key.toUpperCase());
+    } else {
+      showToast(key.toUpperCase() + ' BLOCKS NEXT LEVEL');
+    }
+
+    beep(600, 0.05, 'triangle', 0.03);
+  }
+
+  function placeAttachedBalls() {
+    const center = paddle.x + paddle.w / 2;
+    for (const ball of balls) {
+      if (!ball.attached) continue;
+      ball.x = clamp(center + ball.offset, ball.r, W - ball.r);
+      ball.y = paddle.y - ball.r - 2;
+    }
+  }
+
+  function attachBalls(delay) {
+    for (const ball of balls) {
+      ball.attached = true;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.trail.length = 0;
+    }
+    placeAttachedBalls();
     serveTimer = delay;
   }
 
   function launch() {
-    if (!ball.attached || state.mode !== 'playing') return;
-    ball.attached = false;
-    const angle = rand(-0.35, 0.35);
-    ball.vx = Math.sin(angle) * ball.speed;
-    ball.vy = -Math.cos(angle) * ball.speed;
-    beep(330, 0.06, 'triangle', 0.04);
+    if (state.mode !== 'playing') return;
+    let launched = false;
+
+    balls.forEach((ball, index) => {
+      if (!ball.attached) return;
+      ball.attached = false;
+      const direction = balls.length === 2 ? (index % 2 === 0 ? -1 : 1) : (Math.random() < 0.5 ? -1 : 1);
+      const angle = direction * rand(0.16, 0.34);
+      ball.vx = Math.sin(angle) * ball.speed;
+      ball.vy = -Math.cos(angle) * ball.speed;
+      launched = true;
+    });
+
+    if (launched) beep(330, 0.06, 'triangle', 0.04);
   }
 
   function begin() {
     state.mode = 'playing';
     state.score = 0;
-    state.lives = 3;
     state.level = 1;
     state.shake = 0;
     bricks = brickLayout();
     particles = [];
     pointer = null;
+    paddle.w = DIFFICULTIES[state.difficulty].paddleW;
     paddle.x = (W - paddle.w) / 2;
-    ball.speed = 6.3;
-    attachBall(1.1);
+    makeBalls();
+    attachBalls(1.1);
     els.overlay.classList.add('hidden');
     els.actionBtn.blur();
     setHud();
-    showToast('LEVEL 1');
+    showToast('LEVEL 1 \u00b7 ' + (state.ballMode === 2 ? 'TWO BALLS' : 'ONE BALL'));
     ensureAudio();
     beep(440, 0.08, 'triangle', 0.04);
   }
 
-  function gameOver() {
+  function gameOver(reason) {
+    if (state.mode === 'over') return;
     state.mode = 'over';
     state.shake = 0;
     rememberBest();
     els.overlayTitle.innerHTML = 'GAME<br>OVER';
-    els.overlayText.textContent = 'Score ' + fmt(state.score) + ' \u00b7 Best ' + fmt(state.best) + ' \u00b7 Level ' + state.level;
+    els.overlayText.textContent = reason + ' Score ' + fmt(state.score) + ' \u00b7 Best ' + fmt(state.best) + ' \u00b7 Level ' + state.level;
     els.actionBtn.textContent = 'PLAY AGAIN';
     els.overlay.classList.remove('hidden');
     beep(98, 0.35, 'sawtooth', 0.05);
-  }
-
-  function loseLife() {
-    state.lives -= 1;
-    state.shake = 14;
-    setHud();
-    if (state.lives <= 0) {
-      gameOver();
-      return;
-    }
-    showToast('BALL LOST \u00b7 ' + state.lives + ' LEFT', 1500);
-    attachBall(1.6);
-    beep(110, 0.3, 'sawtooth', 0.045);
   }
 
   function nextLevel() {
@@ -529,8 +1031,11 @@
     state.score += 250;
     rememberBest();
     bricks = brickLayout();
-    ball.speed = Math.min(ball.speed + 0.55, 11.5);
-    attachBall(1.6);
+    const difficulty = DIFFICULTIES[state.difficulty];
+    for (const ball of balls) {
+      ball.speed = Math.min(ball.speed + difficulty.growth, difficulty.max);
+    }
+    attachBalls(1.6);
     setHud();
     showToast('LEVEL ' + state.level + ' \u00b7 +250');
     beep(660, 0.08, 'triangle', 0.05);
@@ -541,7 +1046,7 @@
     if (state.mode !== 'playing') return;
     state.mode = 'paused';
     els.overlayTitle.textContent = 'PAUSED';
-    els.overlayText.textContent = 'Take a breath. The ball will wait for you.';
+    els.overlayText.textContent = state.ballMode === 2 ? 'Two balls are waiting.' : 'One ball is waiting.';
     els.actionBtn.textContent = 'RESUME';
     els.overlay.classList.remove('hidden');
   }
@@ -560,7 +1065,7 @@
   }
 
   /* ---------- physics ---------- */
-  function hitBrick(brick) {
+  function hitBrick(ball, brick) {
     const closestX = clamp(ball.x, brick.x, brick.x + brick.w);
     const closestY = clamp(ball.y, brick.y, brick.y + brick.h);
     let nx = ball.x - closestX;
@@ -598,7 +1103,7 @@
     return true;
   }
 
-  function moveBall(step) {
+  function moveBall(ball, step) {
     ball.x += ball.vx * step;
     ball.y += ball.vy * step;
 
@@ -628,16 +1133,17 @@
       ball.y = paddle.y - ball.r;
       const relative = clamp((ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2), -1, 1);
       const angle = relative * Math.PI / 3;
-      const speed = Math.min(Math.hypot(ball.vx, ball.vy) * 1.015, 12.8);
+      const difficulty = DIFFICULTIES[state.difficulty];
+      const speed = Math.min(Math.hypot(ball.vx, ball.vy) * difficulty.boost, difficulty.max);
       ball.vx = Math.sin(angle) * speed;
       ball.vy = -Math.abs(Math.cos(angle) * speed);
       ball.speed = speed;
-      burst(ball.x, paddle.y, 5, '#22d3ee');
+      burst(ball.x, paddle.y, 5, ball.color);
       beep(240, 0.05, 'triangle', 0.035);
     }
 
     for (const brick of bricks) {
-      if (brick.alive && hitBrick(brick)) {
+      if (brick.alive && hitBrick(ball, brick)) {
         break;
       }
     }
@@ -648,7 +1154,7 @@
     }
 
     if (ball.y - ball.r > H) {
-      loseLife();
+      gameOver('A ball fell below the paddle.');
     }
   }
 
@@ -677,23 +1183,37 @@
     }
     paddle.x = clamp(paddle.x, 0, W - paddle.w);
 
-    if (ball.attached) {
-      ball.x = paddle.x + paddle.w / 2;
-      ball.y = paddle.y - ball.r - 2;
+    const center = paddle.x + paddle.w / 2;
+    let attachedCount = 0;
+    for (const ball of balls) {
+      if (ball.attached) {
+        ball.x = clamp(center + ball.offset, ball.r, W - ball.r);
+        ball.y = paddle.y - ball.r - 2;
+        attachedCount += 1;
+      }
+    }
+
+    if (attachedCount === balls.length) {
       serveTimer -= dt / 60;
       if (serveTimer <= 0) launch();
       return;
     }
 
-    ball.trail.unshift({ x: ball.x, y: ball.y });
-    if (ball.trail.length > 14) ball.trail.pop();
+    for (const ball of balls) {
+      if (ball.attached) continue;
 
-    const speed = Math.hypot(ball.vx, ball.vy);
-    const steps = clamp(Math.ceil((speed * dt) / 6), 1, 8);
+      ball.trail.unshift({ x: ball.x, y: ball.y });
+      if (ball.trail.length > 14) ball.trail.pop();
 
-    for (let i = 0; i < steps; i++) {
-      if (state.mode !== 'playing' || ball.attached) break;
-      moveBall(dt / steps);
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const steps = clamp(Math.ceil((speed * dt) / 6), 1, 8);
+
+      for (let i = 0; i < steps; i++) {
+        if (state.mode !== 'playing' || ball.attached) break;
+        moveBall(ball, dt / steps);
+      }
+
+      if (state.mode !== 'playing') break;
     }
   }
 
@@ -714,13 +1234,14 @@
   }
 
   function drawPaddle() {
+    const theme = THEMES[themeIndex];
     const gradient = ctx.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
-    gradient.addColorStop(0, '#22d3ee');
-    gradient.addColorStop(0.55, '#7dd3fc');
-    gradient.addColorStop(1, '#a78bfa');
+    gradient.addColorStop(0, theme.a);
+    gradient.addColorStop(0.55, '#ffffff');
+    gradient.addColorStop(1, theme.b);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(34, 211, 238, 0.8)';
+    ctx.shadowColor = 'rgba(' + theme.aRgb + ', 0.8)';
     ctx.shadowBlur = 18;
     ctx.fillStyle = gradient;
     roundRect(ctx, paddle.x, paddle.y, paddle.w, paddle.h, 7);
@@ -734,12 +1255,12 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawBall() {
+  function drawBall(ball) {
     for (let i = ball.trail.length - 1; i >= 0; i--) {
       const point = ball.trail[i];
       const fade = 1 - i / ball.trail.length;
       ctx.globalAlpha = fade * 0.16;
-      ctx.fillStyle = '#22d3ee';
+      ctx.fillStyle = ball.color;
       ctx.beginPath();
       ctx.arc(point.x, point.y, ball.r * fade, 0, Math.PI * 2);
       ctx.fill();
@@ -747,13 +1268,20 @@
     ctx.globalAlpha = 1;
 
     ctx.save();
-    ctx.shadowColor = '#22d3ee';
+    ctx.shadowColor = ball.color;
     ctx.shadowBlur = 22;
-    ctx.fillStyle = '#eafcff';
+    ctx.fillStyle = ball.color;
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ball.x - 2, ball.y - 2, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   function drawParticles() {
@@ -766,6 +1294,8 @@
   }
 
   function draw() {
+    const theme = THEMES[themeIndex];
+
     ctx.save();
     if (state.shake > 0.5 && !reduceMotion) {
       ctx.translate(rand(-state.shake, state.shake) * 0.45, rand(-state.shake, state.shake) * 0.45);
@@ -779,8 +1309,8 @@
     ctx.fillRect(-30, -30, W + 60, H + 60);
 
     const glow = ctx.createRadialGradient(W / 2, 30, 0, W / 2, 30, 540);
-    glow.addColorStop(0, 'rgba(34, 211, 238, 0.10)');
-    glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+    glow.addColorStop(0, 'rgba(' + theme.aRgb + ', 0.10)');
+    glow.addColorStop(1, 'rgba(' + theme.aRgb + ', 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, 420);
 
@@ -802,7 +1332,7 @@
     }
 
     drawPaddle();
-    drawBall();
+    for (const ball of balls) drawBall(ball);
     drawParticles();
 
     ctx.restore();
@@ -828,7 +1358,7 @@
   });
 
   canvas.addEventListener('pointerdown', () => {
-    if (state.mode === 'playing' && ball.attached) launch();
+    if (state.mode === 'playing' && balls.some((ball) => ball.attached)) launch();
   });
 
   window.addEventListener('keydown', (event) => {
@@ -848,7 +1378,7 @@
     if (event.code === 'Space') {
       if (state.mode === 'menu' || state.mode === 'over') begin();
       else if (state.mode === 'paused') resume();
-      else if (ball.attached) launch();
+      else if (balls.some((ball) => ball.attached)) launch();
     } else if (event.code === 'KeyP' || event.code === 'Escape') {
       togglePause();
     } else if (event.code === 'KeyR') {
@@ -880,14 +1410,61 @@
     if (!state.muted) beep(660, 0.06, 'triangle', 0.04);
   });
 
+  for (const swatch of els.swatches) {
+    swatch.addEventListener('click', () => {
+      const index = Number(swatch.dataset.theme);
+      if (index === themeIndex) return;
+      applyTheme(index);
+      showToast(THEMES[index].name.toUpperCase() + ' THEME');
+      swatch.blur();
+      beep(720, 0.05, 'triangle', 0.03);
+    });
+  }
+
+  for (const button of els.modeButtons) {
+    button.addEventListener('click', () => {
+      setMode(Number(button.dataset.balls));
+      button.blur();
+    });
+  }
+
+  for (const button of els.difficultyButtons) {
+    button.addEventListener('click', () => {
+      setDifficulty(button.dataset.difficulty);
+      button.blur();
+    });
+  }
+
+  for (const button of els.coverButtons) {
+    button.addEventListener('click', () => {
+      setCover(Number(button.dataset.cover));
+      button.blur();
+    });
+  }
+
+  for (const button of els.shapeButtons) {
+    button.addEventListener('click', () => {
+      setShape(button.dataset.shape);
+      button.blur();
+    });
+  }
+
   /* ---------- boot ---------- */
-  bricks = brickLayout();
+  paddle.w = DIFFICULTIES[state.difficulty].paddleW;
   paddle.x = (W - paddle.w) / 2;
-  ball.x = paddle.x + paddle.w / 2;
-  ball.y = paddle.y - ball.r - 2;
+  makeBalls();
+  bricks = brickLayout();
+  applyTheme(themeIndex);
+  applyCover(state.cover);
+  attachBalls(0);
+  updateModeButtons();
+  updateDifficultyButtons();
+  updateShapeButtons();
+  refreshCoverCopy();
   setHud();
   window.requestAnimationFrame(frame);
 })();
+
 </script>
 </body>
 </html>
